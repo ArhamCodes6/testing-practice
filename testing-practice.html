@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDD Functions with Tests</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+        .test-section h2 {
+            color: #34495e;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .all-pass {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .some-fail {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        button {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test-Driven Development Functions</h1>
+        
+        <div class="controls">
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="clearResults()">Clear Results</button>
+        </div>
+
+        <div id="test-results"></div>
+        <div id="summary"></div>
+    </div>
+
+    <script>
+        // Test Framework
+        class TestRunner {
+            constructor() {
+                this.results = [];
+            }
+
+            test(description, testFn) {
+                try {
+                    testFn();
+                    this.results.push({ description, status: 'pass', error: null });
+                } catch (error) {
+                    this.results.push({ description, status: 'fail', error: error.message });
+                }
+            }
+
+            expect(actual) {
+                return {
+                    toBe: (expected) => {
+                        if (actual !== expected) {
+                            throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)}`);
+                        }
+                    },
+                    toEqual: (expected) => {
+                        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+                            throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)}`);
+                        }
+                    },
+                    toThrow: () => {
+                        let threw = false;
+                        try {
+                            if (typeof actual === 'function') {
+                                actual();
+                            }
+                        } catch (e) {
+                            threw = true;
+                        }
+                        if (!threw) {
+                            throw new Error('Expected function to throw an error');
+                        }
+                    }
+                };
+            }
+
+            displayResults(sectionTitle) {
+                const resultsDiv = document.getElementById('test-results');
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'test-section';
+                sectionDiv.innerHTML = `<h2>${sectionTitle}</h2>`;
+
+                this.results.forEach(result => {
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = `test-result ${result.status}`;
+                    if (result.status === 'pass') {
+                        resultDiv.innerHTML = `✅ ${result.description}`;
+                    } else {
+                        resultDiv.innerHTML = `❌ ${result.description}<br><small>${result.error}</small>`;
+                    }
+                    sectionDiv.appendChild(resultDiv);
+                });
+
+                resultsDiv.appendChild(sectionDiv);
+                this.results = []; // Clear for next section
+            }
+        }
+
+        // FUNCTIONS TO TEST (Initially empty - will be implemented to make tests pass)
+        
+        // 1. Capitalize function
+        function capitalize(str) {
+            if (!str || typeof str !== 'string') return '';
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        // 2. Reverse string function
+        function reverseString(str) {
+            if (typeof str !== 'string') return '';
+            return str.split('').reverse().join('');
+        }
+
+        // 3. Calculator object
+        const calculator = {
+            add: (a, b) => a + b,
+            subtract: (a, b) => a - b,
+            multiply: (a, b) => a * b,
+            divide: (a, b) => {
+                if (b === 0) throw new Error('Division by zero');
+                return a / b;
+            }
+        };
+
+        // 4. Caesar cipher function
+        function caesarCipher(str, shift) {
+            if (typeof str !== 'string' || typeof shift !== 'number') return '';
+            
+            return str.split('').map(char => {
+                if (char.match(/[a-zA-Z]/)) {
+                    const code = char.charCodeAt(0);
+                    const isUpperCase = code >= 65 && code <= 90;
+                    const base = isUpperCase ? 65 : 97;
+                    const shifted = ((code - base + shift) % 26 + 26) % 26;
+                    return String.fromCharCode(shifted + base);
+                }
+                return char;
+            }).join('');
+        }
+
+        // 5. Analyze array function
+        function analyzeArray(arr) {
+            if (!Array.isArray(arr) || arr.length === 0) {
+                return { average: 0, min: 0, max: 0, length: 0 };
+            }
+            
+            const numericArray = arr.filter(item => typeof item === 'number' && !isNaN(item));
+            if (numericArray.length === 0) {
+                return { average: 0, min: 0, max: 0, length: 0 };
+            }
+            
+            const sum = numericArray.reduce((acc, num) => acc + num, 0);
+            const average = sum / numericArray.length;
+            const min = Math.min(...numericArray);
+            const max = Math.max(...numericArray);
+            
+            return {
+                average: Math.round(average * 100) / 100, // Round to 2 decimal places
+                min,
+                max,
+                length: numericArray.length
+            };
+        }
+
+        // TEST SUITES
+        function testCapitalize() {
+            const runner = new TestRunner();
+            
+            runner.test('capitalizes the first letter of a word', () => {
+                runner.expect(capitalize('hello')).toBe('Hello');
+            });
+            
+            runner.test('works with single letter', () => {
+                runner.expect(capitalize('a')).toBe('A');
+            });
+            
+            runner.test('handles already capitalized words', () => {
+                runner.expect(capitalize('Hello')).toBe('Hello');
+            });
+            
+            runner.test('handles mixed case', () => {
+                runner.expect(capitalize('hELLO')).toBe('Hello');
+            });
+            
+            runner.test('handles empty string', () => {
+                runner.expect(capitalize('')).toBe('');
+            });
+            
+            runner.test('handles non-string input', () => {
+                runner.expect(capitalize(null)).toBe('');
+                runner.expect(capitalize(undefined)).toBe('');
+            });
+
+            runner.displayResults('1. Capitalize Function Tests');
+        }
+
+        function testReverseString() {
+            const runner = new TestRunner();
+            
+            runner.test('reverses a simple string', () => {
+                runner.expect(reverseString('hello')).toBe('olleh');
+            });
+            
+            runner.test('reverses a single character', () => {
+                runner.expect(reverseString('a')).toBe('a');
+            });
+            
+            runner.test('reverses empty string', () => {
+                runner.expect(reverseString('')).toBe('');
+            });
+            
+            runner.test('reverses string with spaces', () => {
+                runner.expect(reverseString('hello world')).toBe('dlrow olleh');
+            });
+            
+            runner.test('reverses string with special characters', () => {
+                runner.expect(reverseString('hello!')).toBe('!olleh');
+            });
+            
+            runner.test('handles non-string input', () => {
+                runner.expect(reverseString(123)).toBe('');
+            });
+
+            runner.displayResults('2. Reverse String Function Tests');
+        }
+
+        function testCalculator() {
+            const runner = new TestRunner();
+            
+            // Addition tests
+            runner.test('adds two positive numbers', () => {
+                runner.expect(calculator.add(2, 3)).toBe(5);
+            });
+            
+            runner.test('adds negative numbers', () => {
+                runner.expect(calculator.add(-2, -3)).toBe(-5);
+            });
+            
+            runner.test('adds zero', () => {
+                runner.expect(calculator.add(5, 0)).toBe(5);
+            });
+            
+            // Subtraction tests
+            runner.test('subtracts two numbers', () => {
+                runner.expect(calculator.subtract(5, 3)).toBe(2);
+            });
+            
+            runner.test('subtracts negative numbers', () => {
+                runner.expect(calculator.subtract(-5, -3)).toBe(-2);
+            });
+            
+            // Multiplication tests
+            runner.test('multiplies two positive numbers', () => {
+                runner.expect(calculator.multiply(3, 4)).toBe(12);
+            });
+            
+            runner.test('multiplies by zero', () => {
+                runner.expect(calculator.multiply(5, 0)).toBe(0);
+            });
+            
+            runner.test('multiplies negative numbers', () => {
+                runner.expect(calculator.multiply(-3, 4)).toBe(-12);
+            });
+            
+            // Division tests
+            runner.test('divides two numbers', () => {
+                runner.expect(calculator.divide(10, 2)).toBe(5);
+            });
+            
+            runner.test('divides with decimal result', () => {
+                runner.expect(calculator.divide(7, 2)).toBe(3.5);
+            });
+            
+            runner.test('throws error when dividing by zero', () => {
+                runner.expect(() => calculator.divide(5, 0)).toThrow();
+            });
+
+            runner.displayResults('3. Calculator Object Tests');
+        }
+
+        function testCaesarCipher() {
+            const runner = new TestRunner();
+            
+            runner.test('shifts letters correctly', () => {
+                runner.expect(caesarCipher('abc', 3)).toBe('def');
+            });
+            
+            runner.test('wraps from z to a', () => {
+                runner.expect(caesarCipher('xyz', 3)).toBe('abc');
+            });
+            
+            runner.test('preserves case', () => {
+                runner.expect(caesarCipher('HeLLo', 3)).toBe('KhOOr');
+            });
+            
+            runner.test('handles punctuation and spaces', () => {
+                runner.expect(caesarCipher('Hello, World!', 3)).toBe('Khoor, Zruog!');
+            });
+            
+            runner.test('handles negative shift', () => {
+                runner.expect(caesarCipher('def', -3)).toBe('abc');
+            });
+            
+            runner.test('handles large shift values', () => {
+                runner.expect(caesarCipher('abc', 29)).toBe('def'); // 29 % 26 = 3
+            });
+            
+            runner.test('handles empty string', () => {
+                runner.expect(caesarCipher('', 3)).toBe('');
+            });
+            
+            runner.test('handles numbers and special characters', () => {
+                runner.expect(caesarCipher('abc123!@#', 1)).toBe('bcd123!@#');
+            });
+
+            runner.displayResults('4. Caesar Cipher Function Tests');
+        }
+
+        function testAnalyzeArray() {
+            const runner = new TestRunner();
+            
+            runner.test('analyzes array correctly', () => {
+                const result = analyzeArray([1, 8, 3, 4, 2, 6]);
+                runner.expect(result).toEqual({
+                    average: 4,
+                    min: 1,
+                    max: 8,
+                    length: 6
+                });
+            });
+            
+            runner.test('handles single element array', () => {
+                const result = analyzeArray([5]);
+                runner.expect(result).toEqual({
+                    average: 5,
+                    min: 5,
+                    max: 5,
+                    length: 1
+                });
+            });
+            
+            runner.test('handles negative numbers', () => {
+                const result = analyzeArray([-1, -5, -3]);
+                runner.expect(result).toEqual({
+                    average: -3,
+                    min: -5,
+                    max: -1,
+                    length: 3
+                });
+            });
+            
+            runner.test('handles decimal numbers', () => {
+                const result = analyzeArray([1.5, 2.5, 3.5]);
+                runner.expect(result).toEqual({
+                    average: 2.5,
+                    min: 1.5,
+                    max: 3.5,
+                    length: 3
+                });
+            });
+            
+            runner.test('handles empty array', () => {
+                const result = analyzeArray([]);
+                runner.expect(result).toEqual({
+                    average: 0,
+                    min: 0,
+                    max: 0,
+                    length: 0
+                });
+            });
+            
+            runner.test('filters out non-numeric values', () => {
+                const result = analyzeArray([1, 'hello', 3, null, 5]);
+                runner.expect(result).toEqual({
+                    average: 3,
+                    min: 1,
+                    max: 5,
+                    length: 3
+                });
+            });
+
+            runner.displayResults('5. Analyze Array Function Tests');
+        }
+
+        function runAllTests() {
+            clearResults();
+            testCapitalize();
+            testReverseString();
+            testCalculator();
+            testCaesarCipher();
+            testAnalyzeArray();
+            showSummary();
+        }
+
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+            document.getElementById('summary').innerHTML = '';
+        }
+
+        function showSummary() {
+            const summaryDiv = document.getElementById('summary');
+            const allResults = document.querySelectorAll('.test-result');
+            const passedTests = document.querySelectorAll('.test-result.pass');
+            const failedTests = document.querySelectorAll('.test-result.fail');
+            
+            const totalTests = allResults.length;
+            const passedCount = passedTests.length;
+            const failedCount = failedTests.length;
+            
+            summaryDiv.className = `summary ${failedCount === 0 ? 'all-pass' : 'some-fail'}`;
+            summaryDiv.innerHTML = `
+                <h2>Test Summary</h2>
+                <p>Total Tests: ${totalTests}</p>
+                <p>✅ Passed: ${passedCount}</p>
+                <p>❌ Failed: ${failedCount}</p>
+                <p>${failedCount === 0 ? '🎉 All tests are passing!' : '⚠️ Some tests need attention'}</p>
+            `;
+        }
+
+        // Run tests on page load
+        window.onload = function() {
+            runAllTests();
+        };
+    </script>
+</body>
+</html>
